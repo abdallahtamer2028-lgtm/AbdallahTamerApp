@@ -12,12 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
-      - name: Fix Manifest and Build APK
+      - name: Generate Clean Manifest and Build
         working-directory: ./MyApp
         run: |
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          python3 -c '
+          ns = "http://schemas.android" + ".com/apk/res/android"
+          xml = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
               <uses-permission android:name="android.permission.INTERNET" />
               <application
                   android:allowBackup="true"
@@ -35,8 +36,9 @@ jobs:
                       </intent-filter>
                   </activity>
               </application>
-          </manifest>
-          EOF
+          </manifest>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          '
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
